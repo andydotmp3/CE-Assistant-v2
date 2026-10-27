@@ -17,6 +17,9 @@ from Modules import SupabaseReader, hm
 """ === GETTING CLIENT TO WORK === """
 logger = logging.getLogger(__name__)
 
+# Temporarily disabled -- flip back to True to re-enable Jarvis's random lucky-roll event.
+LUCKY_ROLL_ENABLED = False
+
 
 def setup(cli: discord.Client, tree: app_commands.CommandTree, gui: discord.Guild):
     global client, guild
@@ -184,7 +187,11 @@ async def solo_roll(
 
     # jarvis's random event!
     # -- make sure to not reroll this on every time they move forward
-    if secrets.randbelow(100) == 0 and not user.has_waiting_roll(event_name):
+    if (
+        LUCKY_ROLL_ENABLED
+        and secrets.randbelow(100) == 0
+        and not user.has_waiting_roll(event_name)
+    ):
         lucky = True
         await hm.send_message(
             client,
@@ -450,7 +457,11 @@ async def co_op_roll(
 
     # jarvis's random event!
     # -- make sure to not reroll this on every time they move forward
-    if secrets.randbelow(100) == 0 and not user.has_waiting_roll(event_name):
+    if (
+        LUCKY_ROLL_ENABLED
+        and secrets.randbelow(100) == 0
+        and not user.has_waiting_roll(event_name)
+    ):
         lucky = True
         await hm.send_message(
             client,
