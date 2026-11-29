@@ -119,6 +119,28 @@ install -r requirements.txt`) and confirm with:
 ls <repo-path-on-vm>/.venv/bin/python
 ```
 
+## 2b. (Optional) Weekly restart timer
+
+`deploy/ce-weekly-restart.service` and `deploy/ce-weekly-restart.timer` are
+also **user** units — no placeholders to fill in, since the restart only
+runs `systemctl --user restart ce-bot.service ce-scraper.service`, which
+resolves against the units already installed in step 2. This exists because
+this VM is small enough (e2-micro, no swap) that `ce-bot`/`ce-scraper` can
+accumulate enough memory over weeks of continuous uptime to cause Discord
+gateway heartbeat stalls; a weekly restart is a cheap mitigation until the
+underlying memory growth is fixed. Install the same way, as the deploy user,
+no sudo:
+
+```bash
+cp deploy/ce-weekly-restart.service deploy/ce-weekly-restart.timer ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now ce-weekly-restart.timer
+systemctl --user list-timers ce-weekly-restart.timer   # confirm it's scheduled
+```
+
+Fires every Monday at 04:00 UTC; `Persistent=true` means a missed run (VM
+down at that time) catches up on next boot instead of being skipped.
+
 ## 3. Retire the tmux sessions
 
 Once `systemctl status` confirms both services are up and the bot is
