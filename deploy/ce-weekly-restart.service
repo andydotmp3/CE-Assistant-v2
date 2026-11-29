@@ -1,0 +1,6 @@
+[Unit]
+Description=Weekly restart of CE Assistant bot and scraper services
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl --user restart ce-bot.service ce-scraper.service
