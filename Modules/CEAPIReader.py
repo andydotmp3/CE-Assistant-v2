@@ -161,7 +161,13 @@ async def get_user(ce_id: str) -> CEAPIUser | None:
 
 
 async def get_api_hidden_game_ids() -> list[str]:
-    """Returns the CE IDs of all games where isFinished=false (ishidden=true)."""
+    """Returns the CE IDs of all games where isFinished=false (isHidden=true).
+
+    The param is case-sensitive: achoo 3.2.0 renamed it from `ishidden`, and
+    the API silently ignores unknown params and returns *finished* games
+    instead. We also filter on `isFinished` ourselves so a future rename can
+    never mark every finished game as hidden (which freezes all user progress).
+    """
     PULL_LIMIT = 50
     session = await http_session.get_session()
     ids: list[str] = []
@@ -170,7 +176,7 @@ async def get_api_hidden_game_ids() -> list[str]:
         _params = {
             "limit": PULL_LIMIT,
             "offset": (i - 1) * PULL_LIMIT,
-            "ishidden": "true",
+            "isHidden": "true",
         }
         async with session.get(
             "https://api.cedb.me/v1/games/full", params=_params
@@ -178,7 +184,7 @@ async def get_api_hidden_game_ids() -> list[str]:
             _json = await response.json()
         if not _json:
             break
-        ids.extend(g["id"] for g in _json)
+        ids.extend(g["id"] for g in _json if g.get("isFinished") is False)
         i += 1
     return ids
 
