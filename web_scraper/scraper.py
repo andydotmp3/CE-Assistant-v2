@@ -1819,20 +1819,20 @@ def check_roles(
 
     # conglomerates
     """
-    Master of All	    500+ points in all categories simultaneously
-    Grandmaster of All  1000+ points in all categories simultaneously
+    Expert of All	    500+ points in all categories simultaneously
+    Master of All	    1000+ points in all categories simultaneously
     Overpowered	        3,000 or more points in a single category
     Omnipotent (Red)    Complete* a T4+ game in each category
     Omnipotent (Black)  Complete* a T5 game in each category
     """
-    for i in [500, 1000]:
+    for i, role_name in [(500, "Expert"), (1000, "Master")]:
         if min(old_categories) < i and min(new_categories) >= i:
             update = UpdateMessageForScraperProcess()
             update.is_embed = False
 
             update.text = (
                 f"Woah. {user.mention} ({user.display_name_with_link}) just unlocked "
-                f"{'Grandm' if i == 1000 else 'M'}aster of All ({i} points in every category). Congratulations!"
+                f"{role_name} of All ({i} points in every category). Congratulations!"
             )
             update.location = "userlog"
             update.allowed_mentions = user.user_log_pingable_ids

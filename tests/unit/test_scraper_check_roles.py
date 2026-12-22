@@ -210,44 +210,46 @@ class TestGameNotInDatabase:
 # ── conglomerate roles ───────────────────────────────────────────────────────
 
 
-class TestMasterOfAll:
-    def test_crossing_500_in_every_category_sends_message(self):
-        categories = [
-            "Action",
-            "Arcade",
-            "Bullet Hell",
-            "First-Person",
-            "Platformer",
-            "Strategy",
-        ]
-        old_owned, old_db, new_owned, new_db = [], [], [], []
-        for i, cat in enumerate(categories):
-            ce_id = f"moa-{i}"
-            o_old, g_old = _game_with_points(ce_id, 499, categories=[cat])
-            o_new, g_new = _game_with_points(ce_id, 500, categories=[cat])
-            old_owned.append(o_old)
-            old_db.append(g_old)
-            new_owned.append(o_new)
-            new_db.append(g_new)
-        updates = check_roles(old_owned, new_owned, old_db, new_db, _user())
-        assert any(
-            "Master of All" in u.text and "Grandm" not in u.text for u in updates
-        )
+ALL_CATEGORIES = [
+    "Action",
+    "Arcade",
+    "Bullet Hell",
+    "First-Person",
+    "Platformer",
+    "Strategy",
+]
+
+
+def _of_all_messages(old_points: int, new_points: int, categories: list[str]):
+    """The "<role> of All" texts sent when every category in `categories`
+    goes from `old_points` to `new_points`."""
+    old_owned, old_db, new_owned, new_db = [], [], [], []
+    for i, cat in enumerate(categories):
+        ce_id = f"moa-{i}"
+        o_old, g_old = _game_with_points(ce_id, old_points, categories=[cat])
+        o_new, g_new = _game_with_points(ce_id, new_points, categories=[cat])
+        old_owned.append(o_old)
+        old_db.append(g_old)
+        new_owned.append(o_new)
+        new_db.append(g_new)
+    updates = check_roles(old_owned, new_owned, old_db, new_db, _user())
+    return [u.text for u in updates if "of All" in u.text]
+
+
+class TestOfAllRoles:
+    def test_crossing_500_in_every_category_is_expert(self):
+        messages = _of_all_messages(499, 500, ALL_CATEGORIES)
+        assert len(messages) == 1
+        assert "unlocked Expert of All (500 points in every category)" in messages[0]
+
+    def test_crossing_1000_in_every_category_is_master(self):
+        messages = _of_all_messages(999, 1000, ALL_CATEGORIES)
+        assert len(messages) == 1
+        assert "unlocked Master of All (1000 points in every category)" in messages[0]
 
     def test_all_but_one_category_at_500_sends_no_message(self):
-        categories = ["Action", "Arcade", "Bullet Hell", "First-Person", "Platformer"]
-        old_owned, old_db, new_owned, new_db = [], [], [], []
-        for i, cat in enumerate(categories):
-            ce_id = f"moa-partial-{i}"
-            o_old, g_old = _game_with_points(ce_id, 499, categories=[cat])
-            o_new, g_new = _game_with_points(ce_id, 500, categories=[cat])
-            old_owned.append(o_old)
-            old_db.append(g_old)
-            new_owned.append(o_new)
-            new_db.append(g_new)
-        # "Strategy" (the 6th category) is never touched, so min(new_categories) stays 0.
-        updates = check_roles(old_owned, new_owned, old_db, new_db, _user())
-        assert not any("Master of All" in u.text for u in updates)
+        # "Strategy" is never touched, so min(new_categories) stays 0.
+        assert _of_all_messages(499, 500, ALL_CATEGORIES[:-1]) == []
 
 
 class TestOverpowered:
@@ -272,7 +274,7 @@ class TestNoChangesProducesNoUpdates:
 
 # check_roles has four separate call sites that each independently set
 # `update.allowed_mentions = user.user_log_pingable_ids` (category unlock,
-# tier unlock, Master/Grandmaster of All, Overpowered) -- each is tested here
+# tier unlock, Expert/Master of All, Overpowered) -- each is tested here
 # since a copy-paste miss on any one of them would silently re-enable
 # pinging for that specific role type only.
 
@@ -329,7 +331,7 @@ class TestAllowedMentionsTierRole:
         assert tier_update.allowed_mentions == []
 
 
-class TestAllowedMentionsMasterOfAll:
+class TestAllowedMentionsOfAll:
     def _cross_all_categories(self, user):
         categories = [
             "Action",
@@ -353,13 +355,13 @@ class TestAllowedMentionsMasterOfAll:
     def test_pings_when_opted_in(self):
         user = _pref_user(True)
         updates = self._cross_all_categories(user)
-        moa_update = next(u for u in updates if "Master of All" in u.text)
+        moa_update = next(u for u in updates if "Expert of All" in u.text)
         assert moa_update.allowed_mentions == [999]
 
     def test_no_ping_when_opted_out(self):
         user = _pref_user(False)
         updates = self._cross_all_categories(user)
-        moa_update = next(u for u in updates if "Master of All" in u.text)
+        moa_update = next(u for u in updates if "Expert of All" in u.text)
         assert moa_update.allowed_mentions == []
 
 
