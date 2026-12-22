@@ -441,7 +441,9 @@ class CEIndividualValueInput:
             raise Exception(f"Could not find user {self.user_ce_id} in database user.")
 
         # now return
-        return f"  - [{user.display_name}]({user.ce_link}): {self.value}\n"
+        return (
+            f"  - [{hm.link_label(user.display_name)}]({user.ce_link}): {self.value}\n"
+        )
 
 
 class CEValueInput:

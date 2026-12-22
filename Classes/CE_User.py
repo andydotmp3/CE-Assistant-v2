@@ -134,7 +134,9 @@ class CEUser:
 
     @property
     def display_name_with_link(self):
-        return f"[{self.display_name}](<https://cedb.me/user/{self.ce_id}>)"
+        return (
+            f"[{hm.link_label(self.display_name)}](<https://cedb.me/user/{self.ce_id}>)"
+        )
 
     @property
     def ce_link(self) -> str:
@@ -727,7 +729,7 @@ class CEAPIUser(CEUser):
             # add to the return string
             return_str += (
                 f"{objective.type_short} '{objective.name}' ({objective.user_points} {hm.get_emoji('Points')})\n"
-                f"- [{game_name}](https://cedb.me/game/{objective.game_ce_id})\n"
+                f"- [{hm.link_label(game_name)}](https://cedb.me/game/{objective.game_ce_id})\n"
                 f"- <t:{completed_at_ts}>\n"
             )
 

@@ -1036,7 +1036,8 @@ class CERoll:
                     string += "'ERROR', "
                 else:
                     string += (
-                        f"[{game.game_name}](https://cedb.me/game/{game.ce_id}/), "
+                        f"[{hm.link_label(game.game_name)}]"
+                        f"(https://cedb.me/game/{game.ce_id}/), "
                     )
 
             # you're done. remove the ", "
